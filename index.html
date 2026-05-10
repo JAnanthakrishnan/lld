@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD Master Reference — Python Interview Prep</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--border:#30363d;
+  --text:#e6edf3;--text-muted:#8b949e;--accent:#58a6ff;
+  --accent-hover:#79c0ff;--code-bg:#1c2128;
+  --sidebar-w:280px;--header-h:56px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+
+/* ── Header ── */
+.header{position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;z-index:100;gap:12px}
+.menu-btn{background:none;border:none;color:var(--text);font-size:24px;
+  cursor:pointer;padding:4px 8px;border-radius:6px;display:flex;align-items:center}
+.menu-btn:hover{background:var(--border)}
+.header-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Sidebar ── */
+.sidebar{position:fixed;top:var(--header-h);left:0;bottom:0;width:var(--sidebar-w);
+  background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;
+  transform:translateX(-100%);transition:transform .25s ease;z-index:90;padding:12px 0}
+.sidebar.open{transform:translateX(0)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85;display:none}
+.overlay.show{display:block}
+
+.nav-section{padding:8px 16px 4px;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.nav-item{display:block;padding:6px 16px 6px 24px;font-size:14px;color:var(--text-muted);
+  text-decoration:none;cursor:pointer;border-left:3px solid transparent;transition:all .15s}
+.nav-item:hover{color:var(--text);background:rgba(88,166,255,.08)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(88,166,255,.1);font-weight:500}
+.nav-item .tier{font-size:10px;padding:1px 5px;border-radius:8px;margin-left:6px;vertical-align:middle}
+.tier-1{background:#238636;color:#fff}
+.tier-2{background:#9e6a03;color:#fff}
+.tier-3{background:#6e7681;color:#fff}
+.nav-group{margin-bottom:4px}
+
+/* ── Content ── */
+.content{margin-top:var(--header-h);padding:20px 16px 60px;max-width:860px;min-height:100vh}
+
+/* ── Markdown rendered styles ── */
+.content h1{font-size:1.8em;margin:24px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.content h2{font-size:1.4em;margin:28px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.content h3{font-size:1.15em;margin:20px 0 8px}
+.content h4{font-size:1em;margin:16px 0 6px}
+.content p{margin:8px 0}
+.content a{color:var(--accent);text-decoration:none}
+.content a:hover{text-decoration:underline}
+.content ul,.content ol{padding-left:24px;margin:8px 0}
+.content li{margin:4px 0}
+.content li input[type="checkbox"]{margin-right:6px}
+.content blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:12px 0;
+  background:rgba(88,166,255,.06);border-radius:0 6px 6px 0;color:var(--text-muted)}
+.content blockquote p{margin:4px 0}
+.content hr{border:none;border-top:1px solid var(--border);margin:24px 0}
+.content img{max-width:100%;border-radius:6px}
+
+/* Tables */
+.content table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;
+  display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.content thead{position:sticky;top:0}
+.content th{background:var(--surface);font-weight:600;text-align:left;
+  padding:8px 12px;border:1px solid var(--border);white-space:nowrap}
+.content td{padding:8px 12px;border:1px solid var(--border);vertical-align:top}
+.content tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* Code */
+.content code{font-family:'SF Mono',SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace;font-size:.9em}
+.content :not(pre)>code{background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#f0883e;word-break:break-word}
+.content pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;
+  padding:16px;margin:12px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative}
+.content pre code{background:none;padding:0;color:var(--text);font-size:13px;line-height:1.55}
+
+/* Copy button */
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--border);border:none;
+  color:var(--text-muted);font-size:12px;padding:4px 8px;border-radius:4px;cursor:pointer;opacity:0;transition:opacity .2s}
+pre:hover .copy-btn{opacity:1}
+.copy-btn:hover{background:var(--accent);color:#fff}
+.copy-btn.copied{background:#238636;color:#fff;opacity:1}
+
+/* Mermaid */
+.mermaid{background:var(--surface);border-radius:8px;padding:16px;margin:12px 0;text-align:center;overflow-x:auto}
+
+/* Progress bar */
+.progress-bar{position:fixed;top:var(--header-h);left:0;height:3px;
+  background:var(--accent);z-index:99;transition:width .1s}
+
+/* Back to top */
+.back-top{position:fixed;bottom:20px;right:20px;width:40px;height:40px;
+  background:var(--accent);color:#fff;border:none;border-radius:50%;
+  font-size:20px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:80;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.back-top.show{opacity:1}
+
+/* ── Desktop ── */
+@media(min-width:769px){
+  .sidebar{transform:translateX(0)}
+  .overlay{display:none!important}
+  .content{margin-left:var(--sidebar-w);padding:28px 40px 60px}
+  .menu-btn{display:none}
+}
+@media(min-width:1200px){
+  .content{padding:28px 48px 60px}
+}
+
+/* Loading */
+.loader{display:flex;align-items:center;justify-content:center;height:200px;color:var(--text-muted)}
+.spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .6s linear infinite;margin-right:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  <span class="header-title" id="headerTitle">LLD Master Reference</span>
+</header>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Sidebar -->
+<div class="overlay" id="overlay"></div>
+<nav class="sidebar" id="sidebar"></nav>
+
+<!-- Content -->
+<main class="content" id="content">
+  <div class="loader"><div class="spinner"></div>Loading…</div>
+</main>
+
+<!-- Back to top -->
+<button class="back-top" id="backTop" aria-label="Back to top">↑</button>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+// ── Navigation Map ──
+const NAV = [
+  { section: "Foundations & Principles", items: [
+    { label: "Home", file: "README.md" },
+    { label: "1. Foundations", file: "01-foundations.md" },
+    { label: "2. Design Principles", file: "02-design-principles.md" },
+    { label: "3. OOD Deep Dive", file: "03-ood-deep-dive.md" },
+  ]},
+  { section: "Design Patterns", items: [
+    { label: "Overview", file: "04-design-patterns/00-overview.md" },
+    { label: "Creational", file: "04-design-patterns/01-creational.md" },
+    { label: "Structural", file: "04-design-patterns/02-structural.md" },
+    { label: "Behavioral", file: "04-design-patterns/03-behavioral.md" },
+    { label: "Concurrency", file: "04-design-patterns/04-concurrency.md" },
+  ]},
+  { section: "Concurrency & Strategy", items: [
+    { label: "5. Concurrency Deep Dive", file: "05-concurrency.md" },
+    { label: "7. Interview Strategy", file: "07-interview-strategy.md" },
+    { label: "Appendix", file: "appendix.md" },
+  ]},
+  { section: "LLD Problems — Tier 1", items: [
+    { label: "Problems Overview", file: "06-lld-problems/00-overview.md" },
+    { label: "Parking Lot", file: "06-lld-problems/01-parking-lot.md", tier: 1 },
+    { label: "Elevator System", file: "06-lld-problems/02-elevator.md", tier: 1 },
+    { label: "BookMyShow", file: "06-lld-problems/03-bookmyshow.md", tier: 1 },
+    { label: "Splitwise", file: "06-lld-problems/04-splitwise.md", tier: 1 },
+    { label: "Notification System", file: "06-lld-problems/05-notification-system.md", tier: 1 },
+    { label: "Rate Limiter", file: "06-lld-problems/06-rate-limiter.md", tier: 1 },
+    { label: "Cache System", file: "06-lld-problems/07-cache-system.md", tier: 1 },
+  ]},
+  { section: "LLD Problems — Tier 2", items: [
+    { label: "Food Delivery", file: "06-lld-problems/08-food-delivery.md", tier: 2 },
+    { label: "Ride Sharing", file: "06-lld-problems/09-ride-sharing.md", tier: 2 },
+    { label: "ATM", file: "06-lld-problems/10-atm.md", tier: 2 },
+    { label: "Logging Framework", file: "06-lld-problems/11-logging-framework.md", tier: 2 },
+    { label: "Shopping Cart", file: "06-lld-problems/12-shopping-cart.md", tier: 2 },
+    { label: "Chess Game", file: "06-lld-problems/13-chess.md", tier: 2 },
+    { label: "Message Queue", file: "06-lld-problems/14-kafka-queue.md", tier: 2 },
+  ]},
+  { section: "LLD Problems — Tier 3", items: [
+    { label: "Tic Tac Toe", file: "06-lld-problems/15-tic-tac-toe.md", tier: 3 },
+    { label: "Snake & Ladder", file: "06-lld-problems/16-snake-and-ladder.md", tier: 3 },
+    { label: "File Storage", file: "06-lld-problems/17-file-storage.md", tier: 3 },
+    { label: "Game Lobby", file: "06-lld-problems/18-game-lobby.md", tier: 3 },
+  ]},
+];
+
+// ── State ──
+let currentFile = "";
+const cache = {};
+
+// ── DOM refs ──
+const sidebar = document.getElementById("sidebar");
+const contentEl = document.getElementById("content");
+const overlay = document.getElementById("overlay");
+const menuBtn = document.getElementById("menuBtn");
+const headerTitle = document.getElementById("headerTitle");
+const progressBar = document.getElementById("progressBar");
+const backTop = document.getElementById("backTop");
+
+
+// ── Marked config ──
+marked.setOptions({
+  gfm: true,
+  breaks: false,
+  highlight: (code, lang) => {
+    if (lang && hljs.getLanguage(lang)) {
+      return hljs.highlight(code, { language: lang }).value;
+    }
+    return hljs.highlightAuto(code).value;
+  },
+});
+
+// Custom renderer for mermaid + checkboxes
+const renderer = new marked.Renderer();
+const origCode = renderer.code.bind(renderer);
+renderer.code = function(obj) {
+  const text = typeof obj === "string" ? obj : obj.text;
+  const lang = typeof obj === "string" ? arguments[1] : obj.lang;
+  if (lang === "mermaid") {
+    return `<div class="mermaid">${text}</div>`;
+  }
+  return `<pre><code class="language-${lang || "text"}">${
+    lang && hljs.getLanguage(lang)
+      ? hljs.highlight(text, { language: lang }).value
+      : escapeHtml(text)
+  }</code><button class="copy-btn" onclick="copyCode(this)">Copy</button></pre>`;
+};
+renderer.listitem = function(obj) {
+  const text = typeof obj === "string" ? obj : obj.text;
+  if (text.startsWith("[x] ") || text.startsWith("[X] ")) {
+    return `<li style="list-style:none"><input type="checkbox" checked disabled>${text.slice(4)}</li>\n`;
+  }
+  if (text.startsWith("[ ] ")) {
+    return `<li style="list-style:none"><input type="checkbox" disabled>${text.slice(4)}</li>\n`;
+  }
+  return `<li>${text}</li>\n`;
+};
+marked.use({ renderer });
+
+function escapeHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ── Mermaid ──
+mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "loose" });
+
+// ── Build sidebar ──
+function buildSidebar() {
+  let html = "";
+  NAV.forEach(group => {
+    html += `<div class="nav-group"><div class="nav-section">${group.section}</div>`;
+    group.items.forEach(item => {
+      const tierBadge = item.tier ? `<span class="tier tier-${item.tier}">T${item.tier}</span>` : "";
+      html += `<a class="nav-item" data-file="${item.file}">${item.label}${tierBadge}</a>`;
+    });
+    html += `</div>`;
+  });
+  sidebar.innerHTML = html;
+
+  sidebar.querySelectorAll(".nav-item").forEach(el => {
+    el.addEventListener("click", () => {
+      loadFile(el.dataset.file);
+      closeSidebar();
+    });
+  });
+}
+
+// ── Load file ──
+async function loadFile(file) {
+  if (file === currentFile) return;
+  currentFile = file;
+  window.location.hash = file;
+  updateActiveNav();
+
+  const label = findLabel(file);
+  headerTitle.textContent = label || "LLD Master Reference";
+
+  contentEl.innerHTML = `<div class="loader"><div class="spinner"></div>Loading…</div>`;
+
+  try {
+    let md;
+    if (cache[file]) {
+      md = cache[file];
+    } else {
+      const res = await fetch(file);
+      if (!res.ok) throw new Error(`${res.status}`);
+      md = await res.text();
+      cache[file] = md;
+    }
+
+    contentEl.innerHTML = marked.parse(md);
+    addCopyButtons();
+    renderMermaid();
+    contentEl.scrollTop = 0;
+    window.scrollTo(0, 0);
+  } catch (e) {
+    contentEl.innerHTML = `<h1>Error</h1><p>Could not load <code>${escapeHtml(file)}</code>: ${escapeHtml(e.message)}</p>`;
+  }
+}
+
+function findLabel(file) {
+  for (const g of NAV) for (const i of g.items) if (i.file === file) return i.label;
+  return "";
+}
+
+function updateActiveNav() {
+  sidebar.querySelectorAll(".nav-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.file === currentFile);
+  });
+}
+
+// ── Copy code ──
+function addCopyButtons() {
+  // Buttons already in rendered HTML from custom renderer
+}
+
+window.copyCode = function(btn) {
+  const code = btn.previousElementSibling.textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1500);
+  });
+};
+
+// ── Mermaid rendering ──
+async function renderMermaid() {
+  const els = contentEl.querySelectorAll(".mermaid");
+  for (let i = 0; i < els.length; i++) {
+    const el = els[i];
+    try {
+      const id = `mermaid-${Date.now()}-${i}`;
+      const { svg } = await mermaid.render(id, el.textContent.trim());
+      el.innerHTML = svg;
+    } catch (e) {
+      el.innerHTML = `<pre style="color:#f85149;font-size:12px">Mermaid error: ${escapeHtml(e.message || String(e))}</pre>`;
+    }
+  }
+}
+
+// ── Sidebar toggle ──
+function openSidebar() { sidebar.classList.add("open"); overlay.classList.add("show"); }
+function closeSidebar() { sidebar.classList.remove("open"); overlay.classList.remove("show"); }
+menuBtn.addEventListener("click", () => sidebar.classList.contains("open") ? closeSidebar() : openSidebar());
+overlay.addEventListener("click", closeSidebar);
+
+// ── Progress bar ──
+window.addEventListener("scroll", () => {
+  const h = document.documentElement;
+  const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = `${Math.min(pct, 100)}%`;
+  backTop.classList.toggle("show", h.scrollTop > 400);
+});
+backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+// ── Init ──
+buildSidebar();
+const initialFile = window.location.hash.slice(1) || "README.md";
+loadFile(initialFile);
+
+// Handle back/forward
+window.addEventListener("hashchange", () => {
+  const file = window.location.hash.slice(1);
+  if (file && file !== currentFile) loadFile(file);
+});
+</script>
+</body>
+</html>
